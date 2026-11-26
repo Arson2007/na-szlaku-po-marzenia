@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173b2c">
+<meta name="description" content="Na Szlaku po Marzenia — zapisuj, oglądaj i eksportuj własne trasy GPS.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Na Szlaku po Marzenia</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+:root{color-scheme:dark;--bg:#101a16;--panel:#1a2922;--green:#8bc49a;--muted:#a9b9ae;--line:#34483b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#14251c,#0d1512 65%);color:#f4f8f4;font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px 16px 18px;text-align:center;background:linear-gradient(120deg,#1b4934,#173326);border-bottom:1px solid #42604b}
+.logo{font-size:36px}h1{margin:3px 0;font-size:26px}header p{margin:0;color:#d0e4d4;font-size:13px}
+main{max-width:850px;margin:auto;padding:14px 12px 40px}.tabs{display:flex;gap:7px;margin:0 0 13px;overflow:auto}.tab{border:1px solid var(--line);background:#17231d;color:#dce9df;padding:10px 13px;border-radius:12px;font-weight:650;white-space:nowrap}.tab.active{background:#315c40;border-color:#6d9b77;color:white}
+.card{background:rgba(26,41,34,.97);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:12px;box-shadow:0 8px 25px #0002}.eyebrow{color:var(--green);font-size:12px;font-weight:750;letter-spacing:1px;text-transform:uppercase}.status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14px;margin:9px 0 14px}.dot{width:9px;height:9px;border-radius:50%;background:#89988d}.dot.live{background:#71d58b;box-shadow:0 0 12px #71d58b}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:13px 0}.stat{background:#122019;border:1px solid #2d4234;border-radius:12px;padding:11px 6px;text-align:center}.stat strong{display:block;font-size:21px;font-variant-numeric:tabular-nums}.stat span{font-size:10px;color:var(--muted)}
+button{font:inherit;cursor:pointer}.primary,.secondary,.danger{border:0;border-radius:12px;padding:12px 14px;font-weight:750}.primary{background:#8bc49a;color:#102217}.secondary{background:#30483a;color:#eff8f0;border:1px solid #54735c}.danger{background:#542d2b;color:#ffe5e2;border:1px solid #88514d}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1;min-width:115px}.primary:disabled,.secondary:disabled{opacity:.4;cursor:not-allowed}
+.hint{color:var(--muted);font-size:13px;line-height:1.5}.notice{border-left:3px solid #8bc49a;padding:9px 11px;background:#17271e;border-radius:0 10px 10px 0;color:#c9d9cd;font-size:13px;line-height:1.5}
+.route{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}.route:last-child{border-bottom:0}.route b{display:block}.route small{color:var(--muted)}.routeActions{display:flex;gap:5px;flex-wrap:wrap}.route button{background:#30483a;color:#eaf4ec;border:1px solid #54735c;border-radius:9px;padding:8px 10px;font-size:13px}
+.empty{text-align:center;color:var(--muted);padding:22px 8px}.hidden{display:none!important}.field{width:100%;padding:11px;border:1px solid #496151;background:#101a15;color:white;border-radius:10px;font:inherit}
+.map-switcher{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.map-switcher button{padding:9px 12px}.map-layer-toggle{display:flex;align-items:center;gap:6px;background:#122019;border:1px solid #496151;border-radius:9px;padding:8px 10px;font-size:13px;color:#eaf4ec}.map-layer-toggle input{width:18px;height:18px;accent-color:#8bc49a}#map{height:420px;border-radius:13px;border:1px solid #496151;background:#17231d;z-index:1}
+.map-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 4px}.legend-item{display:flex;align-items:center;gap:8px;background:#122019;border:1px solid #2d4234;border-radius:10px;padding:8px;font-size:12px;color:#dce9df}.trail-swatch{width:24px;height:5px;border-radius:4px;flex:none}.map-note{font-size:12px;color:#b9c9bd;line-height:1.45;margin:8px 0 0}.leaflet-control-layers{border-radius:10px!important;background:#f7faf7!important;color:#17231d!important}.leaflet-control-layers label{color:#17231d!important}.mapTitle{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.mapTitle h2{font-size:18px;margin:0}.foot{text-align:center;color:#829489;font-size:11px;padding:12px}
+@media(min-width:600px){main{padding-top:20px}.card{padding:20px}#map{height:440px}}
+
+#waypointDialog{width:min(92vw,520px);border:1px solid #54735c;border-radius:16px;background:#1a2922;color:#f4f8f4;padding:18px;box-shadow:0 20px 70px #0009}
+#waypointDialog::backdrop{background:#0009}.formrow{margin:10px 0}.formrow label{display:block;color:#c9d9cd;font-size:13px;margin-bottom:5px}.waypoint-photo{display:block;max-width:100%;max-height:220px;border-radius:10px;margin-top:8px}
+</style>
+</head>
+<body>
+<header><div class="logo">🥾🌲</div><h1>Na Szlaku po Marzenia</h1><p>Twoje trasy. Twoje odkrycia. Twoja Polska.</p></header>
+<main>
+<nav class="tabs" aria-label="Nawigacja">
+<button class="tab active" data-view="record">Zapisuj</button>
+<button class="tab" data-view="saved">Moje trasy</button>
+<button class="tab" data-view="mapview">Mapa trasy</button>
+<button class="tab" data-view="about">Informacje</button>
+</nav>
+<section id="view-record">
+<div class="card">
+<div class="eyebrow">Nowa wędrówka</div><div class="status"><span id="dot" class="dot"></span><span id="statusText">Gotowy do rozpoczęcia spaceru</span></div>
+<div class="stats"><div class="stat"><strong id="distance">0,00</strong><span>DYSTANS · km</span></div><div class="stat"><strong id="duration">00:00</strong><span>CZAS</span></div><div class="stat"><strong id="points">0</strong><span>PUNKTY GPS</span></div></div>
+<div class="actions"><button id="startBtn" class="primary">▶ Rozpocznij zapis</button><button id="stopBtn" class="danger" disabled>■ Zakończ i zapisz</button></div>
+<p class="hint">Podczas nagrywania zostaw aplikację otwartą i ekran aktywny. Na iPhonie oraz Androidzie oszczędzanie energii lub blokada ekranu mogą ograniczyć GPS. Lokalizacja wymaga bezpiecznego połączenia HTTPS.</p>
+</div>
+<div class="card"><div class="eyebrow">Wskazówka</div><p class="hint">Najlepszy zapis uzyskasz na zewnątrz, przy dobrym widoku nieba. Trasy są przechowywane lokalnie w pamięci tej przeglądarki.</p><div class="notice">Mapa korzysta z internetu. Ta wersja nie ma jeszcze map offline ani pełnej nawigacji głosowej. Dane tras z wersji 0.1 są odczytywane z tej samej pamięci przeglądarki.</div></div>
+</section>
+<section id="view-saved" class="hidden"><div class="card"><div class="eyebrow">Importuj zapisane trasy</div><p class="hint">Wybierz jeden lub kilka plików GPX z telefonu albo komputera. Trasy zostaną dodane do tej samej pamięci aplikacji — istniejące zapisy pozostaną bez zmian.</p><input id="gpxImportInput" class="field" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" multiple><div class="actions" style="margin-top:10px"><button id="gpxImportBtn" class="primary">Importuj pliki GPX</button></div><p id="importStatus" class="hint" aria-live="polite">Obsługiwane są ślady GPX (trk) i trasy GPX (rte).</p></div><div class="card"><div class="eyebrow">Twoje zapisane wędrówki</div><div id="routeList" class="empty">Nie ma jeszcze zapisanych tras. Nagraj swój pierwszy spacer!</div></div><div id="detailCard" class="card hidden"><div class="mapTitle"><h2 id="detailHeading">Szczegóły trasy</h2><button id="closeDetail" class="secondary">Zamknij</button></div><div id="detailContent"></div><div class="actions"><button id="detailMap" class="secondary">Pokaż mapę</button><button id="detailGpx" class="secondary">Pobierz GPX</button><button id="detailShare" class="primary">Udostępnij GPX</button></div><p class="hint">Udostępnianie korzysta z funkcji systemu, jeśli przeglądarka ją obsługuje. W przeciwnym razie pobierze plik GPX, który możesz dołączyć do wiadomości.</p></div></section>
+<section id="view-mapview" class="hidden">
+<div class="card"><div class="mapTitle"><h2 id="mapHeading">Mapa zapisanej trasy</h2><button id="backBtn" class="secondary">← Moje trasy</button></div>
+<div class="map-switcher" role="group" aria-label="Rodzaj mapy">
+ <button type="button" id="baseTopo" class="secondary">Topograficzna</button>
+ <button type="button" id="baseStreet" class="primary" aria-pressed="true">Uliczna</button>
+ <label class="map-layer-toggle"><input type="checkbox" id="hikingToggle" checked> Szlaki piesze</label>
+</div>
+<div id="map"></div>
+<div class="map-legend" aria-label="Legenda oznaczeń szlaków">
+ <div class="legend-item"><span class="trail-swatch" style="background:#e34b45"></span>Szlak czerwony</div>
+ <div class="legend-item"><span class="trail-swatch" style="background:#397bd8"></span>Szlak niebieski</div>
+ <div class="legend-item"><span class="trail-swatch" style="background:#31945b"></span>Szlak zielony</div>
+ <div class="legend-item"><span class="trail-swatch" style="background:#e5c33c"></span>Szlak żółty</div>
+ <div class="legend-item"><span class="trail-swatch" style="background:#d7d7d7"></span>Szlak czarny</div>
+ <div class="legend-item"><span class="trail-swatch" style="background:#8bc49a;height:7px"></span>Twoja zapisana trasa</div>
+</div>
+<p class="map-note">Kolor szlaku oznacza jego oznakowanie w terenie — nie poziom trudności. Trudność będziemy pokazywać osobno.</p>
+<p id="mapHint" class="hint">Mapa Polski. Wybierz zapisaną trasę w zakładce „Moje trasy”, aby zobaczyć jej przebieg.</p>
+<div id="mapActions" class="actions hidden"><button id="returnBtn" class="secondary">↩ Pokaż drogę powrotną</button><button id="gpxBtn" class="secondary">Pobierz GPX</button><button id="addWaypointBtn" class="primary" type="button">＋ Dodaj punkt</button></div><p id="waypointHint" class="hint">Punkty opisowe możesz dodawać do zapisanej trasy. Kliknij „Dodaj punkt”, a następnie wskaż miejsce na mapie.</p>
+</div>
+</section>
+<section id="view-about" class="hidden"><div class="card"><div class="eyebrow">Wersja 1.5 · przełączanie mapy poprawione</div><h2>Mapa Twoich wędrówek</h2><p class="hint">Możesz oglądać zapisane ślady na mapie, zobaczyć początek i koniec trasy, wyświetlić odwrócony przebieg jako podpowiedź drogi powrotnej i pobrać GPX.</p><ul class="hint"><li>Zapis GPS, czas, dystans i historia — dostępne.</li><li>Podgląd tras na mapie i eksport GPX.</li><li>Szczegóły trasy oraz udostępnianie pliku GPX.</li><li>Odwrócony ślad powrotny — podgląd, nie nawigacja na żywo.</li><li>Mapa topograficzna i warstwa oznakowanych szlaków pieszych.</li><li>Wyznaczanie tras po szlakach, filtry trudności i eksport do Amazfit — kolejne etapy.</li></ul></div>
+<div class="card"><div class="eyebrow">Konto i synchronizacja</div><h2>Połącz z chmurą</h2>
+<p class="hint">Zaloguj się kontem utworzonym przez administratora. Rejestracja publiczna nie jest dostępna w aplikacji.</p>
+<label class="hint" for="sbKey">Klucz Supabase Publishable</label><input id="sbKey" class="field" type="password" autocomplete="off" placeholder="sb_publishable_…">
+<div class="actions" style="margin-top:8px"><button id="sbSaveKey" class="secondary" type="button">Zapisz klucz na tym urządzeniu</button></div>
+<label class="hint" for="sbEmail" style="display:block;margin-top:12px">E-mail</label><input id="sbEmail" class="field" type="email" autocomplete="username" placeholder="adres e-mail">
+<label class="hint" for="sbPassword" style="display:block;margin-top:10px">Hasło</label><input id="sbPassword" class="field" type="password" autocomplete="current-password" placeholder="Hasło do konta">
+<div class="actions" style="margin-top:10px"><button id="sbLogin" class="primary" type="button">Zaloguj</button><button id="sbLogout" class="secondary" type="button">Wyloguj</button></div>
+<div class="actions" style="margin-top:8px"><button id="sbSync" class="primary" type="button">Synchronizuj trasy i zdjęcia</button></div>
+<p id="sbStatus" class="hint" aria-live="polite">Niepołączono z chmurą. Najpierw zapisz klucz Publishable, a potem zaloguj się.</p>
+<div class="notice">Trasy i punkty będą widoczne dla właściciela oraz osób, którym zostaną udostępnione w bazie. Zdjęcia będą przechowywane w prywatnym magazynie Supabase.</div></div>
+<div class="card"><div class="eyebrow">Ustawienia mapy</div><h2>Mapa turystyczna Polski</h2><p class="hint">Podkład OpenTopoMap z warstwą oznakowanych szlaków pieszych Waymarked Trails. Nie wymaga klucza API; potrzebne jest połączenie z internetem.</p><div class="notice">Warstwa szlaków zależy od danych OpenStreetMap. Nie wszystkie lokalne szlaki i oznaczenia muszą być kompletne lub aktualne.</div></div></section>
+<div class="foot">Na Szlaku po Marzenia · wersja 1.3 · Twoja przygoda zaczyna się tutaj</div>
+</main>
+<dialog id="waypointDialog">
+<h2 style="margin:0 0 8px">Dodaj punkt na trasie</h2>
+<p class="hint">Dodaj opis i zdjęcia z aparatu lub galerii. Zdjęcia zostaną zmniejszone, aby nie zajmowały zbyt dużo miejsca.</p>
+<div class="formrow"><label for="wpAuthor">Autor</label><input id="wpAuthor" class="field" maxlength="40" value="Arek"></div>
+<div class="formrow"><label for="wpTitle">Nazwa punktu</label><input id="wpTitle" class="field" maxlength="80" placeholder="Np. Piękny widok"></div>
+<div class="formrow"><label for="wpDescription">Opis</label><textarea id="wpDescription" class="field" rows="3" maxlength="500" placeholder="Co warto zapamiętać z tego miejsca?"></textarea></div>
+<div class="formrow"><label for="wpPhotos">Zdjęcia (możesz wybrać kilka)</label><input id="wpPhotos" class="field" type="file" accept="image/*" capture="environment" multiple><p id="wpPhotoStatus" class="hint">Możesz dodać zdjęcie aparatem lub wybrać je z galerii.</p></div>
+<div class="actions"><button id="wpCancel" class="secondary" type="button">Anuluj</button><button id="wpSave" class="primary" type="button">Zapisz punkt</button></div>
+</dialog>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);let watchId=null,startedAt=0,elapsedBefore=0,timer=null,coords=[],distanceM=0,recording=false,map=null,currentRoute=null,returnMode=false,detailRoute=null;
+const STORE='mojeMarzenie.routes.v1';
+const MAP_KEY_STORE='naSzlaku.maptiler.key.v1';
+const MAP_STYLE_STORE='naSzlaku.maptiler.style.v1';
+const SB_URL='https://erubuidkowmuiazheysi.supabase.co';const SB_KEY_STORE='naSzlaku.supabase.publishable.v1';const PHOTO_BUCKET='route-photos';let sb=null,sbUser=null;
+let mapTileLayer=null, addingWaypoint=false, pendingWaypointLocation=null;
+const fmtTime=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return h?`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`};
+const km=m=>(m/1000).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2});
+const hav=(a,b)=>{const R=6371000,rad=x=>x*Math.PI/180,dLat=rad(b.latitude-a.latitude),dLon=rad(b.longitude-a.longitude),x=Math.sin(dLat/2)**2+Math.cos(rad(a.latitude))*Math.cos(rad(b.latitude))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+function load(){try{return JSON.parse(localStorage.getItem(STORE)||'[]')}catch{return[]}}
+function render(){$('distance').textContent=km(distanceM);$('duration').textContent=fmtTime(elapsedBefore+(recording?(Date.now()-startedAt)/1000:0));$('points').textContent=coords.length;$('dot').classList.toggle('live',recording);$('statusText').textContent=recording?'Nagrywanie trasy GPS…':'Gotowy do rozpoczęcia spaceru';$('startBtn').disabled=recording;$('stopBtn').disabled=!recording}
+function tick(){render()}
+function start(){if(!navigator.geolocation){alert('Ta przeglądarka nie udostępnia lokalizacji.');return}if(!isSecureContext){alert('GPS wymaga adresu HTTPS.');return}coords=[];distanceM=0;elapsedBefore=0;startedAt=Date.now();recording=true;render();timer=setInterval(tick,1000);watchId=navigator.geolocation.watchPosition(pos=>{const c=pos.coords;if(c.accuracy>50)return;const p={latitude:c.latitude,longitude:c.longitude,altitude:c.altitude,accuracy:c.accuracy,time:new Date(pos.timestamp).toISOString()};const prev=coords.at(-1);if(prev){const d=hav(prev,p);if(d<2)return;if(d>100&&p.accuracy>25)return;distanceM+=d}coords.push(p);render()},err=>{const msg={1:'Brak zgody na lokalizację. Sprawdź ustawienia przeglądarki.',2:'Nie udało się ustalić położenia. Spróbuj na zewnątrz.',3:'Minął czas oczekiwania na GPS.'};$('statusText').textContent=msg[err.code]||'Błąd GPS';alert(msg[err.code]||err.message)},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}
+function stop(){if(!recording)return;recording=false;if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;clearInterval(timer);elapsedBefore+=(Date.now()-startedAt)/1000;render();if(coords.length<2){alert('Zebrano za mało punktów GPS, aby utworzyć trasę. Spróbuj ponownie na zewnątrz.');return}const suggested='Wędrówka '+new Date().toLocaleDateString('pl-PL');const entered=prompt('Nadaj nazwę swojej trasie:',suggested);const name=(entered&&entered.trim())?entered.trim():suggested;const routes=load();routes.unshift({id:Date.now(),name,date:new Date().toISOString(),duration:Math.round(elapsedBefore),distance:distanceM,coords});try{localStorage.setItem(STORE,JSON.stringify(routes));}catch(e){alert('Nie udało się zapisać trasy w pamięci telefonu. Nie zamykaj aplikacji i spróbuj wyeksportować zapis ponownie. Szczegóły: '+(e.message||e));return}alert('Trasa „'+name+'” została zapisana!');coords=[];distanceM=0;elapsedBefore=0;render();show('saved')}
+function gpx(r,reverse=false){const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));const points=reverse?[...r.coords].reverse():r.coords;const pts=points.map(p=>`<trkpt lat="${p.latitude}" lon="${p.longitude}">${p.altitude==null?'':`<ele>${Number(p.altitude).toFixed(1)}</ele>`}<time>${p.time}</time></trkpt>`).join('\n');return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Na Szlaku po Marzenia" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${esc(reverse?'Powrót — '+r.name:r.name)}</name><time>${r.date}</time></metadata><trk><name>${esc(reverse?'Powrót — '+r.name:r.name)}</name><trkseg>\n${pts}\n</trkseg></trk></gpx>`}
+function download(r,reverse=false){const blob=new Blob([gpx(r,reverse)],{type:'application/gpx+xml'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(r.name+(reverse?'_powrot':'')).replace(/[^a-z0-9ąćęłńóśźż_-]+/gi,'_')+'.gpx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+
+function parseGpx(text,filename){
+ const xml=new DOMParser().parseFromString(text,'application/xml');
+ if(xml.querySelector('parsererror'))throw new Error('Plik nie jest poprawnym XML/GPX.');
+ const root=xml.documentElement;if(!root||root.localName.toLowerCase()!=='gpx')throw new Error('To nie jest plik GPX.');
+ const nodeText=(node,tag)=>{const el=Array.from(node.children||[]).find(x=>x.localName.toLowerCase()===tag);return el?.textContent?.trim()||''};
+ const segments=Array.from(root.getElementsByTagNameNS('*','trkseg'));
+ let pointNodes=[];for(const seg of segments)pointNodes.push(...Array.from(seg.children).filter(x=>x.localName.toLowerCase()==='trkpt'));
+ if(!pointNodes.length){const routes=Array.from(root.getElementsByTagNameNS('*','rte'));for(const rte of routes)pointNodes.push(...Array.from(rte.children).filter(x=>x.localName.toLowerCase()==='rtept'));}
+ if(!pointNodes.length){pointNodes=Array.from(root.getElementsByTagNameNS('*','wpt'));}
+ const coords=pointNodes.map(n=>{const latitude=Number(n.getAttribute('lat')),longitude=Number(n.getAttribute('lon'));if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180)return null;const ele=nodeText(n,'ele'),time=nodeText(n,'time');return {latitude,longitude,altitude:ele!==''&&Number.isFinite(Number(ele))?Number(ele):null,time:time||null,accuracy:0}}).filter(Boolean);
+ if(coords.length<2)throw new Error('Plik zawiera mniej niż 2 prawidłowe punkty trasy.');
+ let dist=0;for(let i=1;i<coords.length;i++)dist+=hav(coords[i-1],coords[i]);
+ const meta=Array.from(root.children).find(x=>x.localName.toLowerCase()==='metadata');
+ const trk=Array.from(root.children).find(x=>x.localName.toLowerCase()==='trk'||x.localName.toLowerCase()==='rte');
+ const name=(trk&&nodeText(trk,'name'))||(meta&&nodeText(meta,'name'))||filename.replace(/\.gpx$/i,'')||'Importowana trasa';
+ const times=coords.map(c=>c.time).filter(Boolean).map(t=>Date.parse(t)).filter(Number.isFinite);
+ const duration=times.length>1?Math.max(0,Math.round((Math.max(...times)-Math.min(...times))/1000)):0;
+ const date=(meta&&nodeText(meta,'time'))||coords[0].time||new Date().toISOString();
+ return {id:Date.now()+Math.random(),name,date,duration,distance:dist,coords};
+}
+function routeFingerprint(r){const c=r.coords||[];if(!c.length)return '';const a=c[0],b=c[Math.floor(c.length/2)],z=c[c.length-1];return [c.length,a.latitude.toFixed(5),a.longitude.toFixed(5),b.latitude.toFixed(5),b.longitude.toFixed(5),z.latitude.toFixed(5),z.longitude.toFixed(5)].join('|')}
+async function importGpxFiles(){
+ const input=$('gpxImportInput'),status=$('importStatus'),files=Array.from(input.files||[]);if(!files.length){status.textContent='Najpierw wybierz przynajmniej jeden plik GPX.';return;}
+ const routes=load(),known=new Set(routes.map(routeFingerprint)),added=[],errors=[];
+ for(const file of files){try{const route=parseGpx(await file.text(),file.name),fp=routeFingerprint(route);if(known.has(fp)){errors.push(file.name+': ta trasa jest już zapisana (pominięto duplikat).');continue;}known.add(fp);routes.push(route);added.push(route.name);}catch(e){errors.push(file.name+': '+e.message);}}
+ if(added.length){routes.sort((a,b)=>Date.parse(b.date||0)-Date.parse(a.date||0));localStorage.setItem(STORE,JSON.stringify(routes));list();}
+ status.textContent=(added.length?'Zaimportowano: '+added.join(', ')+'. ':'')+(errors.length?errors.join(' '):(!added.length?'Nie dodano nowych tras.':''));
+ if(added.length){$('routeList').scrollIntoView({behavior:'smooth',block:'nearest'});}
+ input.value='';
+}
+function elevationGain(r){let gain=0,valid=0;for(let i=1;i<(r.coords||[]).length;i++){const a=Number(r.coords[i-1].altitude),b=Number(r.coords[i].altitude);if(Number.isFinite(a)&&Number.isFinite(b)&&r.coords[i-1].altitude!=null&&r.coords[i].altitude!=null){const d=b-a;if(d>0){gain+=d;valid++}}}return valid?Math.round(gain):null}
+function showDetails(r){detailRoute=r;$('detailHeading').textContent=r.name;const first=r.coords?.[0],last=r.coords?.[r.coords.length-1],gain=elevationGain(r);const date=new Date(r.date).toLocaleString('pl-PL');const start=first?.time?new Date(first.time).toLocaleString('pl-PL'):'—';const end=last?.time?new Date(last.time).toLocaleString('pl-PL'):'—';$('detailContent').innerHTML='';const rows=[['Data zapisu',date],['Dystans',km(r.distance)+' km'],['Czas',fmtTime(r.duration)],['Punkty GPS',String(r.coords?.length||0)],['Przewyższenie dodatnie',gain===null?'Brak danych wysokościowych':gain+' m'],['Początek zapisu',start],['Koniec zapisu',end]];const table=document.createElement('div');table.className='stats';rows.forEach(([k,v])=>{const item=document.createElement('div');item.className='stat';const strong=document.createElement('strong');strong.style.fontSize='14px';strong.textContent=v;const label=document.createElement('span');label.textContent=k;item.append(strong,label);table.append(item)});$('detailContent').append(table);$('detailCard').classList.remove('hidden');}
+async function shareRoute(r){const blob=new Blob([gpx(r)],{type:'application/gpx+xml'});const filename=(r.name||'trasa').replace(/[^a-z0-9ąćęłńóśźż_-]+/gi,'_')+'.gpx';const file=new File([blob],filename,{type:'application/gpx+xml'});if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){try{await navigator.share({title:'Trasa: '+r.name,text:'Trasa z aplikacji Na Szlaku po Marzenia',files:[file]});return}catch(e){if(e.name==='AbortError')return;}}download(r);}
+function sbStatus(t){$('sbStatus').textContent=t;}
+function initSupabase(){const key=localStorage.getItem(SB_KEY_STORE)||'';$('sbKey').value=key;if(!key){sb=null;return;}if(!window.supabase?.createClient){sbStatus('Nie załadowała się biblioteka Supabase. Sprawdź internet i odśwież stronę.');return;}sb=window.supabase.createClient(SB_URL,key);sb.auth.getSession().then(({data,error})=>{if(error){sbStatus('Błąd sesji: '+error.message);return;}sbUser=data.session?.user||null;sbStatus(sbUser?'Zalogowano: '+sbUser.email+'. Możesz synchronizować.':'Klucz zapisany. Zaloguj się.');});sb.auth.onAuthStateChange((_event,session)=>{sbUser=session?.user||null;sbStatus(sbUser?'Zalogowano: '+sbUser.email+'.':'Wylogowano.');});}
+async function saveSbKey(){const key=$('sbKey').value.trim();if(!key.startsWith('sb_publishable_')){sbStatus('Wklej klucz Publishable zaczynający się od sb_publishable_.');return;}localStorage.setItem(SB_KEY_STORE,key);initSupabase();sbStatus('Klucz zapisany na tym urządzeniu. Teraz zaloguj się.');}
+async function loginSb(){if(!sb){sbStatus('Najpierw zapisz klucz Publishable Supabase.');return;}const email=$('sbEmail').value.trim(),password=$('sbPassword').value;if(!email||!password){sbStatus('Wpisz e-mail i hasło.');return;}const {data,error}=await sb.auth.signInWithPassword({email,password});if(error){sbStatus('Logowanie nieudane: '+error.message);return;}sbUser=data.user;sbStatus('Zalogowano: '+sbUser.email+'.');}
+async function logoutSb(){if(!sb)return;const {error}=await sb.auth.signOut();if(error)sbStatus('Błąd wylogowania: '+error.message);else{sbUser=null;sbStatus('Wylogowano.');}}
+function dataUrlBlob(dataUrl){const [meta,b64]=dataUrl.split(',');const mime=(meta.match(/data:(.*?);base64/)||[])[1]||'image/jpeg';const bin=atob(b64);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes],{type:mime});}
+async function uploadRoutePhotos(route,cloudId){for(const w of (route.waypoints||[])){w.photoPaths=w.photoPaths||[];for(let i=0;i<(w.photos||[]).length;i++){const data=w.photos[i];if(typeof data!=='string'||!data.startsWith('data:image/'))continue;const path=`${sbUser.id}/${cloudId}/${String(w.id).replace(/[^0-9a-z-]/gi,'_')}_${i}.jpg`;const {error}=await sb.storage.from(PHOTO_BUCKET).upload(path,dataUrlBlob(data),{contentType:'image/jpeg',upsert:true});if(error)throw new Error('Nie udało się wysłać zdjęcia: '+error.message);if(!w.photoPaths.includes(path))w.photoPaths.push(path);} }}
+async function signedPhotoHtml(w){const urls=[];for(const path of (w.photoPaths||[])){const {data,error}=await sb.storage.from(PHOTO_BUCKET).createSignedUrl(path,3600);if(!error&&data?.signedUrl)urls.push(data.signedUrl);}return urls;}
+async function syncCloud(){
+ if(!sb||!sbUser){sbStatus('Najpierw zaloguj się do Supabase.');return;}
+ $('sbSync').disabled=true;
+ let stage='start', routeName='—', localCount=0;
+ try{
+  const {data:sessionData,error:sessionError}=await sb.auth.getSession();
+  if(sessionError)throw sessionError;
+  const liveUser=sessionData?.session?.user;
+  if(!liveUser?.id)throw new Error('Brak identyfikatora użytkownika w aktywnej sesji. Zaloguj się ponownie.');
+  sbUser=liveUser;
+  const uid=liveUser.id;
+  stage='odczyt lokalnych tras';
+  let local=load(); localCount=local.length;
+  for(const r of local){
+   routeName=r.name||'(bez nazwy)';
+   if(r.cloud_owner&&r.cloud_owner!==uid)continue;
+   let cloudId=r.cloud_id;
+   if(cloudId){
+    stage='sprawdzenie właściciela trasy „'+routeName+'”';
+    const check=await sb.from('routes').select('id,user_id').eq('id',cloudId).maybeSingle();
+    if(check.error)throw check.error;
+    if(!check.data||check.data.user_id!==uid){cloudId=null;r.cloud_id=null;r.cloud_owner=null;}
+   }
+   if(!cloudId){
+    stage='dodawanie trasy „'+routeName+'” (user_id='+uid+')';
+    const {data,error}=await sb.from('routes').insert({user_id:uid,name:r.name,description:'',distance_m:Math.round(r.distance||0),duration_seconds:Math.round(r.duration||0),route_data:{...r,photos:undefined}}).select('id').single();
+    if(error)throw error;
+    cloudId=data.id;r.cloud_id=cloudId;r.cloud_owner=uid;
+   }
+   stage='wysyłanie zdjęć trasy „'+routeName+'”';
+   await uploadRoutePhotos(r,cloudId);
+   const payload={...r};for(const w of (payload.waypoints||[]))delete w.photos;
+   stage='aktualizacja trasy „'+routeName+'” (id='+cloudId+')';
+   const {data:updateData,error:updateError}=await sb.from('routes').update({user_id:uid,name:r.name,distance_m:Math.round(r.distance||0),duration_seconds:Math.round(r.duration||0),route_data:payload}).eq('id',cloudId).eq('user_id',uid).select('id').maybeSingle();
+   if(updateError)throw updateError;
+   if(!updateData)throw new Error('Aktualizacja nie zmieniła żadnego rekordu. Sprawdź właściciela trasy i politykę UPDATE.');
+  }
+  stage='zapis lokalnych identyfikatorów';
+  localStorage.setItem(STORE,JSON.stringify(local));
+  stage='pobieranie tras z chmury';
+  const {data,error}=await sb.from('routes').select('id,user_id,name,distance_m,duration_seconds,route_data,created_at,updated_at');if(error)throw error;
+  for(const row of (data||[])){const cloudRoute={...(row.route_data||{}),cloud_id:row.id,cloud_owner:row.user_id,name:row.name,distance:Number(row.distance_m||0),duration:Number(row.duration_seconds||0)};const idx=local.findIndex(x=>x.cloud_id===row.id);if(idx>=0)local[idx]={...local[idx],...cloudRoute};else local.push(cloudRoute);}
+  localStorage.setItem(STORE,JSON.stringify(local));list();
+  sbStatus(`Synchronizacja zakończona. Tras w tej przeglądarce: ${local.length}. Zdjęcia wysłane do prywatnego magazynu.`);
+ }catch(e){
+  const details=[e?.message||String(e),e?.code?'kod: '+e.code:'',e?.details?'szczegóły: '+e.details:'',e?.hint?'wskazówka: '+e.hint:''].filter(Boolean).join(' | ');
+  sbStatus('DIAGNOSTYKA — etap: '+stage+'; trasa: '+routeName+'; lokalnych tras: '+localCount+'. Błąd: '+details);
+ }finally{$('sbSync').disabled=false;}
+}
+async function openWaypointPopup(w){let photos=(w.photos||[]).filter(x=>typeof x==='string'&&x.startsWith('data:image/'));if(sb&&sbUser&&(w.photoPaths||[]).length){try{photos=[...photos,...await signedPhotoHtml(w)];}catch(e){}}const html=photos.map(src=>'<a href="'+src+'" target="_blank" rel="noopener"><img class="waypoint-photo" src="'+src+'" alt="Zdjęcie punktu"></a>').join('');return '<b>'+escapeHtml(w.title||'Punkt')+'</b><br>Autor: '+escapeHtml(w.author||'Nieznany')+(w.description?'<br>'+escapeHtml(w.description):'')+'<br><small>'+new Date(w.createdAt||Date.now()).toLocaleString('pl-PL')+'</small>'+html;}
+let baseMapLayer=null, streetMapLayer=null, topoMapLayer=null, hikingMapLayer=null, activeBase='street';
+function setBaseMap(which){
+ if(!map)return;
+ const next=which==='topo'?topoMapLayer:streetMapLayer;
+ if(baseMapLayer&&map.hasLayer(baseMapLayer))map.removeLayer(baseMapLayer);
+ next.addTo(map);baseMapLayer=next;activeBase=which;
+ $('baseTopo').classList.toggle('primary',which==='topo');$('baseTopo').classList.toggle('secondary',which!=='topo');
+ $('baseStreet').classList.toggle('primary',which==='street');$('baseStreet').classList.toggle('secondary',which!=='street');
+ $('baseTopo').setAttribute('aria-pressed',String(which==='topo'));$('baseStreet').setAttribute('aria-pressed',String(which==='street'));
+ $('mapHint').textContent=which==='street'?'Mapa uliczna OpenStreetMap. Możesz włączyć lub wyłączyć oznakowane szlaki piesze.':'Mapa topograficzna OpenTopoMap. Możesz włączyć lub wyłączyć oznakowane szlaki piesze.';
+}
+function updateMapTiles(){
+ if(!map)return;
+ // Czytelny podkład uliczny jako domyślny; topograficzny dostępny osobnym przyciskiem.
+ streetMapLayer=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{minZoom:0,maxNativeZoom:19,maxZoom:19,attribution:'© OpenStreetMap contributors',keepBuffer:2});
+ topoMapLayer=L.tileLayer('https://tile.opentopomap.org/{z}/{x}/{y}.png',{minZoom:5,maxNativeZoom:17,maxZoom:19,attribution:'© OpenStreetMap contributors · SRTM · © OpenTopoMap',keepBuffer:2});
+ hikingMapLayer=L.tileLayer('https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png',{minZoom:0,maxNativeZoom:18,maxZoom:19,opacity:.95,attribution:'© Waymarked Trails · © OpenStreetMap contributors',keepBuffer:2});
+ setBaseMap('street');
+ if($('hikingToggle').checked)hikingMapLayer.addTo(map);
+ streetMapLayer.on('tileerror',()=>{$('mapHint').textContent='Nie udało się pobrać kafelków mapy ulicznej. Sprawdź połączenie z internetem i odśwież mapę.';});
+ topoMapLayer.on('tileerror',()=>{$('mapHint').textContent='Mapa topograficzna chwilowo nie odpowiada. Wróć do mapy ulicznej przyciskiem powyżej.';});
+ hikingMapLayer.on('tileerror',()=>{$('mapHint').textContent='Podkład mapy działa, ale warstwa szlaków nie odpowiada. Możesz ją wyłączyć i spróbować później.';});
+}
+function ensureMap(){if(map)return;if(!window.L){$('mapHint').textContent='Nie udało się załadować biblioteki mapy. Sprawdź połączenie z internetem i odśwież stronę.';return}map=L.map('map').setView([52.1,19.4],6);updateMapTiles();}
+function loadMapSettings(){}
+function saveMapSettings(){}
+
+function drawRoute(r,reverse=false){currentRoute=r;returnMode=reverse;show('mapview');$('mapHeading').textContent=r.name; $('mapHint').textContent=reverse?'Podgląd odwróconego śladu — od końca spaceru do punktu startu. To nie jest nawigacja na żywo.':'Przebieg zapisanej trasy. Zielony znacznik oznacza początek, czerwony — koniec.';$('mapActions').classList.remove('hidden');ensureMap();if(!map)return;map.eachLayer(layer=>{if(layer instanceof L.TileLayer) return;map.removeLayer(layer)});const pts=(reverse?[...r.coords].reverse():r.coords).map(p=>[p.latitude,p.longitude]);if(!pts.length)return;const line=L.polyline(pts,{color:reverse?'#f2c66d':'#8bc49a',weight:5,opacity:.95}).addTo(map);L.marker(pts[0]).addTo(map).bindPopup(reverse?'Początek powrotu':'Początek trasy');L.marker(pts[pts.length-1]).addTo(map).bindPopup(reverse?'Koniec powrotu':'Koniec trasy');(r.waypoints||[]).forEach(w=>{const marker=L.marker([w.latitude,w.longitude]).addTo(map);marker.on('click',async()=>{marker.bindPopup(await openWaypointPopup(w)).openPopup();});});map.fitBounds(line.getBounds(),{padding:[24,24],maxZoom:14});setTimeout(()=>map.invalidateSize(),100);$('returnBtn').textContent=reverse?'↪ Pokaż trasę w pierwotnym kierunku':'↩ Pokaż drogę powrotną';$('waypointHint').textContent='Punkty na tej trasie: '+(r.waypoints||[]).length+'. Kliknij znacznik, aby zobaczyć autora i opis.';addingWaypoint=false;$('addWaypointBtn').textContent='＋ Dodaj punkt';map.off('click',onWaypointMapClick)}
+function saveCurrentRoute(){const routes=load();const i=routes.findIndex(x=>String(x.id)===String(currentRoute.id));if(i>=0){routes[i]=currentRoute;try{localStorage.setItem(STORE,JSON.stringify(routes));return true}catch(e){alert('Brak miejsca w pamięci przeglądarki. Zmniejsz liczbę zdjęć lub ich rozmiar.');return false}}return false;}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function onWaypointMapClick(e){if(!addingWaypoint)return;addingWaypoint=false;pendingWaypointLocation=e.latlng;$('addWaypointBtn').textContent='＋ Dodaj punkt';map.off('click',onWaypointMapClick);$('wpAuthor').value='Arek';$('wpTitle').value='';$('wpDescription').value='';$('wpPhotos').value='';$('wpPhotoStatus').textContent='Możesz dodać zdjęcie aparatem lub z galerii.';$('waypointDialog').showModal();}
+function compressPhoto(file){return new Promise((resolve,reject)=>{if(!file.type.startsWith('image/'))return reject(new Error('To nie jest plik zdjęcia.'));const reader=new FileReader();reader.onerror=()=>reject(new Error('Nie udało się odczytać zdjęcia.'));reader.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error('Nie udało się otworzyć zdjęcia.'));img.onload=()=>{const max=1400,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.76));};img.src=reader.result;};reader.readAsDataURL(file);});}
+async function saveWaypointFromDialog(){const author=$('wpAuthor').value.trim(),title=$('wpTitle').value.trim(),description=$('wpDescription').value.trim(),files=[...$('wpPhotos').files];if(!pendingWaypointLocation||!author||!title){alert('Wpisz autora i nazwę punktu.');return;}if(files.length>4){alert('Możesz dodać maksymalnie 4 zdjęcia do jednego punktu.');return;}$('wpSave').disabled=true;$('wpPhotoStatus').textContent='Przygotowuję zdjęcia…';try{const photos=[];for(const file of files)photos.push(await compressPhoto(file));const waypoint={id:Date.now()+Math.random(),latitude:pendingWaypointLocation.lat,longitude:pendingWaypointLocation.lng,author,title,description,photos,createdAt:new Date().toISOString()};currentRoute.waypoints=currentRoute.waypoints||[];currentRoute.waypoints.push(waypoint);if(!saveCurrentRoute()){currentRoute.waypoints.pop();return;}const photoHtml=photos.map(src=>'<a href="'+src+'" target="_blank" rel="noopener"><img class="waypoint-photo" src="'+src+'" alt="Zdjęcie punktu"></a>').join('');L.marker([waypoint.latitude,waypoint.longitude]).addTo(map).bindPopup('<b>'+escapeHtml(title)+'</b><br>Autor: '+escapeHtml(author)+(description?'<br>'+escapeHtml(description):'')+'<br><small>'+new Date(waypoint.createdAt).toLocaleString('pl-PL')+'</small>'+photoHtml).openPopup();$('waypointHint').textContent='Dodano punkt „'+title+'” — autor: '+author+'. Zdjęcia: '+photos.length+'. Zapisano razem z trasą.';$('waypointDialog').close();pendingWaypointLocation=null;}catch(e){alert(e.message||'Nie udało się dodać zdjęć.');}finally{$('wpSave').disabled=false;}}
+function show(view){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===view));['record','saved','mapview','about'].forEach(v=>$('view-'+v).classList.toggle('hidden',v!==view));if(view==='saved')list();if(view==='mapview'){ensureMap();setTimeout(()=>{if(map)map.invalidateSize()},150)}}
+function list(){const el=$('routeList'),routes=load();if(!routes.length){el.className='empty';el.textContent='Nie ma jeszcze zapisanych tras. Nagraj swój pierwszy spacer!';return}el.className='';el.innerHTML='';routes.forEach(r=>{const row=document.createElement('div');row.className='route';const info=document.createElement('div'),b=document.createElement('b'),small=document.createElement('small'),actions=document.createElement('div'),view=document.createElement('button'),details=document.createElement('button'),dl=document.createElement('button');b.textContent=r.name;small.textContent=`${new Date(r.date).toLocaleDateString('pl-PL')} · ${km(r.distance)} km · ${fmtTime(r.duration)} · ${r.coords?.length||0} pkt`;info.append(b,small);actions.className='routeActions';view.textContent='Mapa';view.onclick=()=>drawRoute(r);details.textContent='Szczegóły';details.onclick=()=>showDetails(r);dl.textContent='GPX';dl.onclick=()=>download(r);actions.append(view,details,dl);row.append(info,actions);el.append(row)})}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
+$('baseTopo').addEventListener('click',()=>setBaseMap('topo'));$('baseStreet').addEventListener('click',()=>setBaseMap('street'));$('hikingToggle').addEventListener('change',e=>{if(!map||!hikingMapLayer)return;if(e.target.checked)hikingMapLayer.addTo(map);else map.removeLayer(hikingMapLayer);});$('sbSaveKey').addEventListener('click',saveSbKey);$('sbLogin').addEventListener('click',loginSb);$('sbLogout').addEventListener('click',logoutSb);$('sbSync').addEventListener('click',syncCloud);initSupabase();$('startBtn').addEventListener('click',start);$('gpxImportBtn').addEventListener('click',importGpxFiles);$('stopBtn').addEventListener('click',stop);$('backBtn').addEventListener('click',()=>show('saved'));$('closeDetail').addEventListener('click',()=>$('detailCard').classList.add('hidden'));$('detailMap').addEventListener('click',()=>detailRoute&&drawRoute(detailRoute));$('detailGpx').addEventListener('click',()=>detailRoute&&download(detailRoute));$('detailShare').addEventListener('click',()=>detailRoute&&shareRoute(detailRoute));$('returnBtn').addEventListener('click',()=>currentRoute&&drawRoute(currentRoute,!returnMode));$('addWaypointBtn').addEventListener('click',()=>{if(!currentRoute||!map)return;addingWaypoint=!addingWaypoint;$('addWaypointBtn').textContent=addingWaypoint?'Kliknij mapę…':'＋ Dodaj punkt';$('waypointHint').textContent=addingWaypoint?'Teraz kliknij wybrane miejsce na mapie.':'Dodawanie punktu anulowane.';map.off('click',onWaypointMapClick);if(addingWaypoint)map.on('click',onWaypointMapClick)});$('wpCancel').addEventListener('click',()=>{$('waypointDialog').close();pendingWaypointLocation=null;});$('wpSave').addEventListener('click',saveWaypointFromDialog);$('wpPhotos').addEventListener('change',()=>{$('wpPhotoStatus').textContent='Wybrano zdjęć: '+$('wpPhotos').files.length+' (maksymalnie 4).';});$('gpxBtn').addEventListener('click',()=>currentRoute&&download(currentRoute,returnMode));render();
+if('serviceWorker'in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body></html>
