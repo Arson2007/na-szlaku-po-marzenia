@@ -47,7 +47,7 @@ button{font:inherit;cursor:pointer}.primary,.secondary,.danger{border:0;border-r
 </div>
 <div class="card"><div class="eyebrow">Wskazówka</div><p class="hint">Najlepszy zapis uzyskasz na zewnątrz, przy dobrym widoku nieba. Trasy są przechowywane lokalnie w pamięci tej przeglądarki.</p><div class="notice">Mapa korzysta z internetu. Ta wersja nie ma jeszcze map offline ani pełnej nawigacji głosowej. Dane tras z wersji 0.1 są odczytywane z tej samej pamięci przeglądarki.</div></div>
 </section>
-<section id="view-saved" class="hidden"><div class="card"><div class="eyebrow">Importuj zapisane trasy</div><p class="hint">Wybierz jeden lub kilka plików GPX z telefonu albo komputera. Trasy zostaną dodane do tej samej pamięci aplikacji — istniejące zapisy pozostaną bez zmian.</p><input id="gpxImportInput" class="field" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" multiple><div class="actions" style="margin-top:10px"><button id="gpxImportBtn" class="primary">Importuj pliki GPX</button></div><p id="importStatus" class="hint" aria-live="polite">Obsługiwane są ślady GPX (trk) i trasy GPX (rte).</p></div><div class="card"><div class="eyebrow">Twoje zapisane wędrówki</div><div id="routeList" class="empty">Nie ma jeszcze zapisanych tras. Nagraj swój pierwszy spacer!</div></div><div id="detailCard" class="card hidden"><div class="mapTitle"><h2 id="detailHeading">Szczegóły trasy</h2><button id="closeDetail" class="secondary">Zamknij</button></div><div id="detailContent"></div><div class="actions"><button id="detailMap" class="secondary">Pokaż mapę</button><button id="detailGpx" class="secondary">Pobierz GPX</button><button id="detailShare" class="primary">Udostępnij GPX</button></div><p class="hint">Udostępnianie korzysta z funkcji systemu, jeśli przeglądarka ją obsługuje. W przeciwnym razie pobierze plik GPX, który możesz dołączyć do wiadomości.</p></div></section>
+<section id="view-saved" class="hidden"><div class="card"><div class="eyebrow">Importuj zapisane trasy</div><p class="hint">Wybierz jeden lub kilka plików GPX z telefonu albo komputera. Trasy zostaną dodane do tej samej pamięci aplikacji — istniejące zapisy pozostaną bez zmian.</p><input id="gpxImportInput" class="field" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml,*/*" multiple><div class="actions" style="margin-top:10px"><button id="gpxImportBtn" class="primary">Importuj pliki GPX</button></div><p id="importStatus" class="hint" aria-live="polite">Wybierz pliki GPX z aplikacji Pliki. Jeśli iPhone nie pokazuje ich na liście, spróbuj najpierw udostępnić plik z aplikacji Pliki lub pobrać go na urządzenie. Obsługiwane są ślady GPX (trk) i trasy GPX (rte).</p></div><div class="card"><div class="eyebrow">Twoje zapisane wędrówki</div><div id="routeList" class="empty">Nie ma jeszcze zapisanych tras. Nagraj swój pierwszy spacer!</div></div><div id="detailCard" class="card hidden"><div class="mapTitle"><h2 id="detailHeading">Szczegóły trasy</h2><button id="closeDetail" class="secondary">Zamknij</button></div><div id="detailContent"></div><div class="actions"><button id="detailMap" class="secondary">Pokaż mapę</button><button id="detailGpx" class="secondary">Pobierz GPX</button><button id="detailShare" class="primary">Udostępnij GPX</button></div><p class="hint">Udostępnianie korzysta z funkcji systemu, jeśli przeglądarka ją obsługuje. W przeciwnym razie pobierze plik GPX, który możesz dołączyć do wiadomości.</p></div></section>
 <section id="view-mapview" class="hidden">
 <div class="card"><div class="mapTitle"><h2 id="mapHeading">Mapa zapisanej trasy</h2><button id="backBtn" class="secondary">← Moje trasy</button></div>
 <div class="map-switcher" role="group" aria-label="Rodzaj mapy">
@@ -69,7 +69,7 @@ button{font:inherit;cursor:pointer}.primary,.secondary,.danger{border:0;border-r
 <div id="mapActions" class="actions hidden"><button id="returnBtn" class="secondary">↩ Pokaż drogę powrotną</button><button id="gpxBtn" class="secondary">Pobierz GPX</button><button id="addWaypointBtn" class="primary" type="button">＋ Dodaj punkt</button></div><p id="waypointHint" class="hint">Punkty opisowe możesz dodawać do zapisanej trasy. Kliknij „Dodaj punkt”, a następnie wskaż miejsce na mapie.</p>
 </div>
 </section>
-<section id="view-about" class="hidden"><div class="card"><div class="eyebrow">Wersja 1.7 · usuwanie tras i GPX/Zepp</div><h2>Mapa Twoich wędrówek</h2><p class="hint">Możesz oglądać zapisane ślady na mapie, zobaczyć początek i koniec trasy, wyświetlić odwrócony przebieg jako podpowiedź drogi powrotnej i pobrać GPX.</p><ul class="hint"><li>Zapis GPS, czas, dystans i historia — dostępne.</li><li>Podgląd tras na mapie i eksport GPX.</li><li>Szczegóły trasy oraz udostępnianie pliku GPX.</li><li>Eksport GPX bez pustych znaczników czasu — przygotowany do sprawdzenia w Zepp.</li><li>Odwrócony ślad powrotny — podgląd, nie nawigacja na żywo.</li><li>Mapa topograficzna i warstwa oznakowanych szlaków pieszych.</li><li>Bezpośrednia integracja z Amazfit/Zepp — wymaga testu na zegarku; wyznaczanie tras po szlakach i filtry trudności — kolejne etapy.</li></ul></div>
+<section id="view-about" class="hidden"><div class="card"><div class="eyebrow">Wersja 1.7.2 · poprawiony import GPX na iPhone i usuwanie tras</div><h2>Mapa Twoich wędrówek</h2><p class="hint">Możesz oglądać zapisane ślady na mapie, zobaczyć początek i koniec trasy, wyświetlić odwrócony przebieg jako podpowiedź drogi powrotnej i pobrać GPX.</p><ul class="hint"><li>Zapis GPS, czas, dystans i historia — dostępne.</li><li>Podgląd tras na mapie i eksport GPX.</li><li>Szczegóły trasy oraz udostępnianie pliku GPX.</li><li>Eksport GPX bez pustych znaczników czasu — przygotowany do sprawdzenia w Zepp.</li><li>Odwrócony ślad powrotny — podgląd, nie nawigacja na żywo.</li><li>Mapa topograficzna i warstwa oznakowanych szlaków pieszych.</li><li>Bezpośrednia integracja z Amazfit/Zepp — wymaga testu na zegarku; wyznaczanie tras po szlakach i filtry trudności — kolejne etapy.</li></ul></div>
 <div class="card"><div class="eyebrow">Konto i synchronizacja</div><h2>Połącz z chmurą</h2>
 <p class="hint">Zaloguj się kontem utworzonym przez administratora. Rejestracja publiczna nie jest dostępna w aplikacji.</p>
 <label class="hint" for="sbKey">Klucz Supabase Publishable</label><input id="sbKey" class="field" type="password" autocomplete="off" placeholder="sb_publishable_…">
@@ -134,12 +134,35 @@ function parseGpx(text,filename){
  return {id:Date.now()+Math.random(),name,date,duration,distance:dist,coords};
 }
 function routeFingerprint(r){const c=r.coords||[];if(!c.length)return '';const a=c[0],b=c[Math.floor(c.length/2)],z=c[c.length-1];return [c.length,a.latitude.toFixed(5),a.longitude.toFixed(5),b.latitude.toFixed(5),b.longitude.toFixed(5),z.latitude.toFixed(5),z.longitude.toFixed(5)].join('|')}
+function readGpxFile(file){
+ return new Promise((resolve,reject)=>{
+  if(file&&typeof file.text==='function'){
+   file.text().then(resolve).catch(()=>readWithFileReader(file,resolve,reject));
+  }else readWithFileReader(file,resolve,reject);
+ });
+}
+function readWithFileReader(file,resolve,reject){
+ try{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('iPhone nie udostępnił zawartości pliku. Otwórz Pliki, przytrzymaj GPX i wybierz Udostępnij.'));reader.onabort=()=>reject(new Error('Odczyt pliku został przerwany.'));reader.readAsText(file,'UTF-8');}
+ catch(e){reject(new Error('Nie można odczytać tego pliku w przeglądarce: '+(e.message||e)));}
+}
 async function importGpxFiles(){
- const input=$('gpxImportInput'),status=$('importStatus'),files=Array.from(input.files||[]);if(!files.length){status.textContent='Najpierw wybierz przynajmniej jeden plik GPX.';return;}
- const routes=load(),known=new Set(routes.map(routeFingerprint)),added=[],errors=[];
- for(const file of files){try{const route=parseGpx(await file.text(),file.name),fp=routeFingerprint(route);if(known.has(fp)){errors.push(file.name+': ta trasa jest już zapisana (pominięto duplikat).');continue;}known.add(fp);routes.push(route);added.push(route.name);}catch(e){errors.push(file.name+': '+e.message);}}
- if(added.length){routes.sort((a,b)=>Date.parse(b.date||0)-Date.parse(a.date||0));localStorage.setItem(STORE,JSON.stringify(routes));list();}
- status.textContent=(added.length?'Zaimportowano: '+added.join(', ')+'. ':'')+(errors.length?errors.join(' '):(!added.length?'Nie dodano nowych tras.':''));
+ const input=$('gpxImportInput'),status=$('importStatus'),files=Array.from(input.files||[]);
+ if(!files.length){status.textContent='Nie wybrano pliku. Jeśli GPX jest wyszarzony w oknie iPhone’a, pobierz go najpierw na urządzenie albo użyj Udostępnij w aplikacji Pliki.';return;}
+ const original=load(),routes=[...original],known=new Set(routes.map(routeFingerprint)),added=[],errors=[];
+ for(const file of files){
+  try{
+   const contents=await readGpxFile(file);if(!contents.trim())throw new Error('Plik jest pusty albo nie został pobrany na urządzenie.');
+   const route=parseGpx(contents,file.name||'import.gpx'),fp=routeFingerprint(route);
+   if(known.has(fp)){errors.push((file.name||'plik GPX')+': ta trasa jest już zapisana (pominięto duplikat).');continue;}
+   known.add(fp);routes.push(route);added.push(route.name);
+  }catch(e){errors.push((file.name||'plik GPX')+': '+(e.message||'nieznany błąd odczytu'));}
+ }
+ if(added.length){
+  routes.sort((a,b)=>Date.parse(b.date||0)-Date.parse(a.date||0));
+  try{localStorage.setItem(STORE,JSON.stringify(routes));list();}
+  catch(e){status.textContent='Nie zapisano importu — dotychczasowe trasy pozostały bez zmian. Sprawdź wolne miejsce w pamięci przeglądarki. Szczegóły: '+(e.message||e);return;}
+ }
+ status.textContent=(added.length?'Zaimportowano: '+added.join(', ')+'. ':'')+(errors.length?errors.join(' '):(!added.length?'Nie dodano nowych tras.':'Import zakończony.'));
  if(added.length){$('routeList').scrollIntoView({behavior:'smooth',block:'nearest'});}
  input.value='';
 }
@@ -239,34 +262,15 @@ function compressPhoto(file){return new Promise((resolve,reject)=>{if(!file.type
 async function saveWaypointFromDialog(){const author=$('wpAuthor').value.trim(),title=$('wpTitle').value.trim(),description=$('wpDescription').value.trim(),files=[...$('wpPhotos').files];if(!pendingWaypointLocation||!author||!title){alert('Wpisz autora i nazwę punktu.');return;}if(files.length>4){alert('Możesz dodać maksymalnie 4 zdjęcia do jednego punktu.');return;}$('wpSave').disabled=true;$('wpPhotoStatus').textContent='Przygotowuję zdjęcia…';try{const photos=[];for(const file of files)photos.push(await compressPhoto(file));const waypoint={id:Date.now()+Math.random(),latitude:pendingWaypointLocation.lat,longitude:pendingWaypointLocation.lng,author,title,description,photos,createdAt:new Date().toISOString()};currentRoute.waypoints=currentRoute.waypoints||[];currentRoute.waypoints.push(waypoint);if(!saveCurrentRoute()){currentRoute.waypoints.pop();return;}const photoHtml=photos.map(src=>'<a href="'+src+'" target="_blank" rel="noopener"><img class="waypoint-photo" src="'+src+'" alt="Zdjęcie punktu"></a>').join('');L.marker([waypoint.latitude,waypoint.longitude]).addTo(map).bindPopup('<b>'+escapeHtml(title)+'</b><br>Autor: '+escapeHtml(author)+(description?'<br>'+escapeHtml(description):'')+'<br><small>'+new Date(waypoint.createdAt).toLocaleString('pl-PL')+'</small>'+photoHtml).openPopup();$('waypointHint').textContent='Dodano punkt „'+title+'” — autor: '+author+'. Zdjęcia: '+photos.length+'. Zapisano razem z trasą.';$('waypointDialog').close();pendingWaypointLocation=null;}catch(e){alert(e.message||'Nie udało się dodać zdjęć.');}finally{$('wpSave').disabled=false;}}
 function show(view){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===view));['record','saved','mapview','about'].forEach(v=>$('view-'+v).classList.toggle('hidden',v!==view));if(view==='saved')list();if(view==='mapview'){ensureMap();setTimeout(()=>{if(map)map.invalidateSize()},150)}}
 async function deleteRoute(route){
- if(!route||route.id==null)return;
  if(!confirm('Czy na pewno chcesz usunąć trasę „'+route.name+'”? Tej czynności nie można cofnąć.'))return;
- const before=localStorage.getItem(STORE);
- let previousRoutes;
- try{previousRoutes=JSON.parse(before||'[]');}catch(e){alert('Nie mogę bezpiecznie odczytać listy tras. Niczego nie usunięto.');return;}
- const target=previousRoutes.find(r=>String(r.id)===String(route.id));
- if(!target){alert('Nie znaleziono tej trasy na liście. Odśwież listę i spróbuj ponownie.');return;}
- if(target.cloud_id&&(!sb||!sbUser||sbUser.id!==target.cloud_owner)){
-  alert('Ta trasa ma kopię w chmurze. Zaloguj się na konto, które ją zsynchronizowało, i spróbuj ponownie — nie usuwam jej tylko lokalnie, żeby nie wróciła przy kolejnej synchronizacji.');return;
+ if(route.cloud_id){
+  if(!sb||!sbUser||sbUser.id!==route.cloud_owner){alert('Ta trasa ma kopię w chmurze. Zaloguj się na konto, które ją zsynchronizowało, i spróbuj ponownie — nie usuwam jej tylko lokalnie, żeby nie wróciła przy kolejnej synchronizacji.');return;}
+  const {error}=await sb.from('routes').delete().eq('id',route.cloud_id).eq('user_id',sbUser.id);
+  if(error){alert('Nie udało się usunąć kopii z chmury: '+error.message+'\nTrasa nie została usunięta.');return;}
  }
- const after=previousRoutes.filter(r=>String(r.id)!==String(target.id));
- // Najpierw zapis lokalny. Jeśli zapis się nie powiedzie, nie dotykamy chmury.
- try{localStorage.setItem(STORE,JSON.stringify(after));}
- catch(e){alert('Nie udało się przygotować zmiany w pamięci urządzenia. Trasa nie została usunięta. Szczegóły: '+(e.message||e));return;}
- if(target.cloud_id){
-  try{
-   const {data,error}=await sb.from('routes').delete().eq('id',target.cloud_id).eq('user_id',sbUser.id).select('id').maybeSingle();
-   if(error)throw error;
-   if(!data)throw new Error('Chmura nie potwierdziła usunięcia rekordu. Sprawdź uprawnienia i właściciela trasy.');
-  }catch(e){
-   // Cofamy lokalną zmianę, aby nie rozjechały się kopie lokalna i chmurowa.
-   try{localStorage.setItem(STORE,before);list();}
-   catch(rollbackError){alert('BŁĄD KRYTYCZNY: chmura nie potwierdziła usunięcia, a przywrócenie listy lokalnej nie powiodło się. Nie zamykaj aplikacji. Wyeksportuj pozostałe trasy do GPX. Błąd: '+(rollbackError.message||rollbackError));return;}
-   alert('Nie udało się potwierdzić usunięcia kopii w chmurze. Lista lokalna została przywrócona; trasa nie została usunięta. Szczegóły: '+(e.message||e));return;
-  }
- }
- if(detailRoute&&String(detailRoute.id)===String(target.id)){$('detailCard').classList.add('hidden');detailRoute=null;}
- list();alert('Trasa „'+target.name+'” została usunięta.');
+ const routes=load().filter(r=>String(r.id)!==String(route.id));
+ try{localStorage.setItem(STORE,JSON.stringify(routes));if(detailRoute&&String(detailRoute.id)===String(route.id)){$('detailCard').classList.add('hidden');detailRoute=null;}list();alert('Trasa „'+route.name+'” została usunięta.');}
+ catch(e){alert('Nie udało się zapisać zmian w pamięci urządzenia: '+(e.message||e));}
 }
 function list(){const el=$('routeList'),routes=load();if(!routes.length){el.className='empty';el.textContent='Nie ma jeszcze zapisanych tras. Nagraj swój pierwszy spacer!';return}el.className='';el.innerHTML='';routes.forEach(r=>{const row=document.createElement('div');row.className='route';const info=document.createElement('div'),b=document.createElement('b'),small=document.createElement('small'),actions=document.createElement('div'),view=document.createElement('button'),details=document.createElement('button'),dl=document.createElement('button'),del=document.createElement('button');b.textContent=r.name;small.textContent=`${new Date(r.date).toLocaleDateString('pl-PL')} · ${km(r.distance)} km · ${fmtTime(r.duration)} · ${r.coords?.length||0} pkt`;info.append(b,small);actions.className='routeActions';view.textContent='Mapa';view.onclick=()=>drawRoute(r);details.textContent='Szczegóły';details.onclick=()=>showDetails(r);dl.textContent='GPX';dl.onclick=()=>download(r);del.textContent='Usuń';del.className='secondary';del.onclick=()=>deleteRoute(r);actions.append(view,details,dl,del);row.append(info,actions);el.append(row)})}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
