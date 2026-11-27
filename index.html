@@ -69,7 +69,7 @@ button{font:inherit;cursor:pointer}.primary,.secondary,.danger{border:0;border-r
 <div id="mapActions" class="actions hidden"><button id="returnBtn" class="secondary">↩ Pokaż drogę powrotną</button><button id="gpxBtn" class="secondary">Pobierz GPX</button><button id="addWaypointBtn" class="primary" type="button">＋ Dodaj punkt</button></div><p id="waypointHint" class="hint">Punkty opisowe możesz dodawać do zapisanej trasy. Kliknij „Dodaj punkt”, a następnie wskaż miejsce na mapie.</p>
 </div>
 </section>
-<section id="view-about" class="hidden"><div class="card"><div class="eyebrow">Wersja 1.7.2 · poprawiony import GPX na iPhone i usuwanie tras</div><h2>Mapa Twoich wędrówek</h2><p class="hint">Możesz oglądać zapisane ślady na mapie, zobaczyć początek i koniec trasy, wyświetlić odwrócony przebieg jako podpowiedź drogi powrotnej i pobrać GPX.</p><ul class="hint"><li>Zapis GPS, czas, dystans i historia — dostępne.</li><li>Podgląd tras na mapie i eksport GPX.</li><li>Szczegóły trasy oraz udostępnianie pliku GPX.</li><li>Eksport GPX bez pustych znaczników czasu — przygotowany do sprawdzenia w Zepp.</li><li>Odwrócony ślad powrotny — podgląd, nie nawigacja na żywo.</li><li>Mapa topograficzna i warstwa oznakowanych szlaków pieszych.</li><li>Bezpośrednia integracja z Amazfit/Zepp — wymaga testu na zegarku; wyznaczanie tras po szlakach i filtry trudności — kolejne etapy.</li></ul></div>
+<section id="view-about" class="hidden"><div class="card"><div class="eyebrow">Wersja 1.7.3 · diagnostyka sesji i synchronizacji chmurowej</div><h2>Mapa Twoich wędrówek</h2><p class="hint">Możesz oglądać zapisane ślady na mapie, zobaczyć początek i koniec trasy, wyświetlić odwrócony przebieg jako podpowiedź drogi powrotnej i pobrać GPX.</p><ul class="hint"><li>Zapis GPS, czas, dystans i historia — dostępne.</li><li>Podgląd tras na mapie i eksport GPX.</li><li>Szczegóły trasy oraz udostępnianie pliku GPX.</li><li>Eksport GPX bez pustych znaczników czasu — przygotowany do sprawdzenia w Zepp.</li><li>Odwrócony ślad powrotny — podgląd, nie nawigacja na żywo.</li><li>Mapa topograficzna i warstwa oznakowanych szlaków pieszych.</li><li>Bezpośrednia integracja z Amazfit/Zepp — wymaga testu na zegarku; wyznaczanie tras po szlakach i filtry trudności — kolejne etapy.</li></ul></div>
 <div class="card"><div class="eyebrow">Konto i synchronizacja</div><h2>Połącz z chmurą</h2>
 <p class="hint">Zaloguj się kontem utworzonym przez administratora. Rejestracja publiczna nie jest dostępna w aplikacji.</p>
 <label class="hint" for="sbKey">Klucz Supabase Publishable</label><input id="sbKey" class="field" type="password" autocomplete="off" placeholder="sb_publishable_…">
@@ -180,12 +180,23 @@ async function signedPhotoHtml(w){const urls=[];for(const path of (w.photoPaths|
 async function syncCloud(){
  if(!sb||!sbUser){sbStatus('Najpierw zaloguj się do Supabase.');return;}
  $('sbSync').disabled=true;
- let stage='start', routeName='—', localCount=0;
+ let stage='start', routeName='—', localCount=0, authDiag={};
  try{
+  stage='kontrola sesji';
   const {data:sessionData,error:sessionError}=await sb.auth.getSession();
   if(sessionError)throw sessionError;
   const liveUser=sessionData?.session?.user;
+  const accessToken=sessionData?.session?.access_token||'';
   if(!liveUser?.id)throw new Error('Brak identyfikatora użytkownika w aktywnej sesji. Zaloguj się ponownie.');
+  // Odczytujemy wyłącznie niesekretne informacje diagnostyczne z tokenu; nigdy nie pokazujemy ani nie zapisujemy tokenu.
+  let claims={};
+  try{const part=accessToken.split('.')[1];if(part){const normalized=part.replace(/-/g,'+').replace(/_/g,'/');claims=JSON.parse(decodeURIComponent(Array.from(atob(normalized),c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')).join('')));}}catch(e){claims={decode_error:e.message||String(e)};}
+  stage='weryfikacja użytkownika po stronie Supabase';
+  const verified=await sb.auth.getUser();
+  if(verified.error)throw verified.error;
+  const verifiedUser=verified.data?.user;
+  authDiag={project:new URL(SB_URL).hostname,session_user_id:liveUser.id,verified_user_id:verifiedUser?.id||null,token_sub:claims.sub||null,token_role:claims.role||null,token_iss:claims.iss||null,session_email:liveUser.email||null,verified_email:verifiedUser?.email||null,session_matches_verified:!!verifiedUser&&verifiedUser.id===liveUser.id,token_matches_session:!!claims.sub&&claims.sub===liveUser.id};
+  if(!verifiedUser||verifiedUser.id!==liveUser.id)throw new Error('Sesja i użytkownik zweryfikowany przez Supabase nie są zgodne.');
   sbUser=liveUser;
   const uid=liveUser.id;
   stage='odczyt lokalnych tras';
@@ -223,7 +234,8 @@ async function syncCloud(){
   sbStatus(`Synchronizacja zakończona. Tras w tej przeglądarce: ${local.length}. Zdjęcia wysłane do prywatnego magazynu.`);
  }catch(e){
   const details=[e?.message||String(e),e?.code?'kod: '+e.code:'',e?.details?'szczegóły: '+e.details:'',e?.hint?'wskazówka: '+e.hint:''].filter(Boolean).join(' | ');
-  sbStatus('DIAGNOSTYKA — etap: '+stage+'; trasa: '+routeName+'; lokalnych tras: '+localCount+'. Błąd: '+details);
+  const authText=Object.keys(authDiag).length?' | AUTH_DIAG: '+JSON.stringify(authDiag):'';
+  sbStatus('DIAGNOSTYKA — etap: '+stage+'; trasa: '+routeName+'; lokalnych tras: '+localCount+'. Błąd: '+details+authText);
  }finally{$('sbSync').disabled=false;}
 }
 async function openWaypointPopup(w){let photos=(w.photos||[]).filter(x=>typeof x==='string'&&x.startsWith('data:image/'));if(sb&&sbUser&&(w.photoPaths||[]).length){try{photos=[...photos,...await signedPhotoHtml(w)];}catch(e){}}const html=photos.map(src=>'<a href="'+src+'" target="_blank" rel="noopener"><img class="waypoint-photo" src="'+src+'" alt="Zdjęcie punktu"></a>').join('');return '<b>'+escapeHtml(w.title||'Punkt')+'</b><br>Autor: '+escapeHtml(w.author||'Nieznany')+(w.description?'<br>'+escapeHtml(w.description):'')+'<br><small>'+new Date(w.createdAt||Date.now()).toLocaleString('pl-PL')+'</small>'+html;}
